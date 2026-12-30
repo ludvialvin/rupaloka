@@ -1,0 +1,47 @@
+# CI: lint (ruff), format check (ruff), dan tes (pytest) untuk Python 3.11 & 3.12.
+#
+# Baseline sudah bersih: `ruff check .` dan `ruff format --check .` lolos untuk
+# app/, rupaloka/, scripts/, dan tests/. Jalankan `scripts/dev.sh lint` secara
+# lokal sebelum push.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Download model (non-fatal)
+        run: python scripts/download_model.py --check || true
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Lint (ruff check)
+        run: ruff check .
+
+      - name: Format check (ruff format)
+        run: ruff format --check .
+
+      - name: Test (pytest)
+        run: python -m pytest -q

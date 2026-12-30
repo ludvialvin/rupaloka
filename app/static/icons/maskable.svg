@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Rupaloka">
+  <title>Rupaloka</title>
+  <defs>
+    <linearGradient id="rlBgFull" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8b93fb"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <!-- Latar penuh (full bleed) agar aman saat dipotong launcher; konten di zona aman 80% -->
+  <rect width="64" height="64" fill="url(#rlBgFull)"/>
+  <g transform="translate(32 32) scale(0.72) translate(-32 -32)">
+    <circle cx="27" cy="36" r="15" fill="none" stroke="#ffffff" stroke-opacity="0.97" stroke-width="4.5"/>
+    <circle cx="27" cy="36" r="5.2" fill="#ffffff" fill-opacity="0.92"/>
+    <path d="M44 9Q45.65 18.35 55 20Q45.65 21.65 44 31Q42.35 21.65 33 20Q42.35 18.35 44 9Z" fill="#ffffff"/>
+  </g>
+</svg>

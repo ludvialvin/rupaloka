@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rupaloka"
+version = "0.4.0"
+description = "Rupaloka - FastAPI image enhance & edit app with an ONNX upscaler and CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pillow==11.1.0",
+    "numpy==2.2.1",
+    "onnxruntime==1.20.1",
+    "python-multipart==0.0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "httpx==0.28.1",
+    "playwright==1.49.1",
+]
+
+[project.scripts]
+rupaloka = "rupaloka.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app*", "rupaloka*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["node_modules", ".venv", "models", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# B008: `File(...)`/`Form(...)` sebagai default parameter adalah pola resmi FastAPI,
+# jadi sengaja diabaikan.
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "rupaloka"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.black]
+line-length = 110
+target-version = ["py311"]
+extend-exclude = '/(node_modules|\.venv|models|data)/'
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]

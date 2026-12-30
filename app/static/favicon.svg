@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Rupaloka">
+  <title>Rupaloka</title>
+  <defs>
+    <linearGradient id="rlBgSm" x1="3" y1="1" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8b93fb"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <!-- Versi sederhana: bentuk dipertebal agar tetap terbaca pada ukuran 16px -->
+  <rect width="32" height="32" rx="8" fill="url(#rlBgSm)"/>
+  <circle cx="13.5" cy="18" r="7.5" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+  <circle cx="13.5" cy="18" r="2.6" fill="#ffffff"/>
+  <path d="M23 3.5Q23.83 8.18 28.5 9Q23.83 9.82 23 14.5Q22.17 9.82 17.5 9Q22.17 8.18 23 3.5Z" fill="#ffffff"/>
+</svg>

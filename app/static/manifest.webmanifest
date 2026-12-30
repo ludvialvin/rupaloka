@@ -1,0 +1,24 @@
+{
+  "name": "Rupaloka — Studio Rupa",
+  "short_name": "Rupaloka",
+  "description": "Studio rupa lokal: enhance 3x dengan AI, crop, watermark, hapus latar, batch, dan generate gambar dari model yang Anda latih sendiri.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#6366f1",
+  "categories": ["photo", "graphics", "productivity"],
+  "icons": [
+    {
+      "src": "/static/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

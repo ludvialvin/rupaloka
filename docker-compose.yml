@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rupaloka:0.4.0
+    ports:
+      - "8000:8000"
+    environment:
+      RUPALOKA_HOST: "0.0.0.0"
+      RUPALOKA_PORT: "8000"
+      RUPALOKA_API_TOKEN: "${RUPALOKA_API_TOKEN:-}"
+      RUPALOKA_MAX_UPLOAD_MB: "${RUPALOKA_MAX_UPLOAD_MB:-25}"
+      RUPALOKA_MODEL_DIR: "/app/models"
+      RUPALOKA_STORAGE_PATH: "/app/data/store.db"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

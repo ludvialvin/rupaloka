@@ -1,0 +1,13 @@
+{
+  "name": "rupaloka",
+  "private": true,
+  "version": "0.4.0",
+  "description": "Frontend tooling (Tailwind CSS) untuk Rupaloka",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./app/static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./app/static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

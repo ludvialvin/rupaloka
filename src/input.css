@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-slate-950 text-slate-100;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-800 bg-slate-900/60 backdrop-blur;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed
+           disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-indigo-500 text-white hover:bg-indigo-400 active:bg-indigo-600;
+  }
+  .btn-ghost {
+    @apply btn border border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-slate-800;
+  }
+  .tab {
+    @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-100;
+  }
+  .tab-active {
+    @apply bg-slate-800 text-white shadow-inner;
+  }
+  .range {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-indigo-500;
+  }
+  .label {
+    @apply mb-1 flex items-center justify-between text-xs font-medium text-slate-400;
+  }
+  .kbd {
+    @apply rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-200;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Tema terang — diaktifkan lewat <html data-theme="light">.
+ * Ditulis sebagai CSS biasa (bukan @apply) agar tidak ada dependensi
+ * sirkular antar-utilitas.
+ * ------------------------------------------------------------------ */
+html[data-theme="light"] body {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  background-image: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.12), transparent 55%);
+}
+
+html[data-theme="light"] .card {
+  border-color: #e2e8f0;
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .btn-ghost {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+}
+html[data-theme="light"] .btn-ghost:hover {
+  background-color: #f1f5f9;
+}
+
+html[data-theme="light"] .tab {
+  color: #64748b;
+}
+html[data-theme="light"] .tab:hover {
+  color: #0f172a;
+}
+html[data-theme="light"] .tab-active {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .label,
+html[data-theme="light"] .text-slate-400 {
+  color: #475569;
+}
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-slate-200 {
+  color: #1e293b;
+}
+html[data-theme="light"] .text-slate-500 {
+  color: #64748b;
+}
+
+html[data-theme="light"] .bg-slate-950,
+html[data-theme="light"] .bg-slate-950\/40,
+html[data-theme="light"] .bg-slate-950\/50,
+html[data-theme="light"] .bg-slate-950\/60 {
+  background-color: #f8fafc;
+}
+html[data-theme="light"] .bg-slate-900\/70,
+html[data-theme="light"] .bg-slate-900\/60,
+html[data-theme="light"] .bg-slate-800\/60 {
+  background-color: #ffffff;
+}
+html[data-theme="light"] .bg-slate-800 {
+  background-color: #e2e8f0;
+}
+
+html[data-theme="light"] .border-slate-800,
+html[data-theme="light"] .border-slate-700 {
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .kbd {
+  border-color: #cbd5e1;
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+html[data-theme="light"] #compare,
+html[data-theme="light"] .checker {
+  background-image: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%);
+}
+
+/* ------------------------------------------------------------------ *
+ * Navigasi menu utama & dropdown tema
+ * ------------------------------------------------------------------ */
+@layer components {
+  .nav-btn {
+    @apply flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400
+           transition hover:text-slate-100 sm:px-3;
+  }
+  .nav-active {
+    @apply bg-slate-800 text-white shadow-inner;
+  }
+  .menu-pop {
+    @apply absolute right-0 top-full z-40 mt-2 w-40 rounded-xl border border-slate-700
+           bg-slate-900 p-1 shadow-xl;
+  }
+  .theme-opt {
+    @apply flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-300
+           transition hover:bg-slate-800;
+  }
+  .theme-check {
+    @apply ml-auto text-indigo-400 opacity-0;
+  }
+  .theme-opt[aria-checked="true"] {
+    @apply bg-slate-800/70 text-white;
+  }
+  .theme-opt[aria-checked="true"] .theme-check {
+    @apply opacity-100;
+  }
+}
+
+html[data-theme="light"] .menu-pop {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="light"] .theme-opt {
+  color: #334155;
+}
+html[data-theme="light"] .theme-opt:hover {
+  background-color: #f1f5f9;
+}
+html[data-theme="light"] .nav-btn {
+  color: #64748b;
+}
+html[data-theme="light"] .nav-active {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}

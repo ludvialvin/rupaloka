@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 64" width="268" height="64" role="img" aria-label="Rupaloka">
+  <title>Rupaloka</title>
+  <defs>
+    <linearGradient id="rlBgL" x1="6" y1="2" x2="60" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8b93fb"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="rlGlossL" x1="4" y1="0" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rlTextL" x1="80" y1="20" x2="256" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#rlBgL)"/>
+  <rect width="64" height="64" rx="16" fill="url(#rlGlossL)"/>
+  <circle cx="27" cy="36" r="15" fill="none" stroke="#ffffff" stroke-opacity="0.97" stroke-width="4.5"/>
+  <circle cx="27" cy="36" r="5.2" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M44 9Q45.65 18.35 55 20Q45.65 21.65 44 31Q42.35 21.65 33 20Q42.35 18.35 44 9Z" fill="#ffffff"/>
+  <text x="80" y="42" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+        font-size="30" font-weight="700" letter-spacing="-0.6" fill="url(#rlTextL)">Rupaloka</text>
+</svg>

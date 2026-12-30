@@ -1,0 +1,14 @@
+.venv
+node_modules
+__pycache__
+*.pyc
+*.pyo
+data
+.pytest_cache
+.ruff_cache
+.git
+.github
+models/*.onnx
+tests
+*.md
+!README.md

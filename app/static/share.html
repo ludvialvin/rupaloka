@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil dibagikan — Rupaloka</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+</head>
+<body class="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.18),_transparent_55%)]">
+  <main class="mx-auto max-w-4xl px-4 py-10">
+    <header class="mb-6 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3">
+        <img src="/static/logo.svg" alt="Logo Rupaloka" class="h-10 w-10 rounded-xl" width="40" height="40" />
+        <span class="text-sm font-semibold">Rupa<span class="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">loka</span></span>
+      </a>
+      <a href="/" class="btn-ghost !text-xs">Buka editor</a>
+    </header>
+
+    <section class="card p-4 sm:p-5">
+      <div id="loading" class="grid place-items-center py-16 text-sm text-slate-400">
+        <div class="h-8 w-8 animate-spin rounded-full border-2 border-slate-700 border-t-indigo-400"></div>
+        <p class="mt-3">Memuat gambar…</p>
+      </div>
+
+      <div id="content" class="hidden">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="shareMeta"></span>
+          <span id="shareExpiry"></span>
+        </div>
+        <div class="rounded-xl bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:20px_20px] p-2">
+          <img id="shareImage" alt="Gambar yang dibagikan" class="mx-auto max-h-[70vh] w-auto rounded-lg" />
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a id="shareDownload" class="btn-primary" download>⬇ Unduh gambar</a>
+          <button id="shareCopy" class="btn-ghost">🔗 Salin tautan</button>
+        </div>
+      </div>
+
+      <div id="error" class="hidden py-16 text-center">
+        <p class="text-3xl">🔍</p>
+        <p class="mt-3 text-sm font-semibold text-slate-200">Tautan tidak ditemukan</p>
+        <p class="mt-1 text-xs text-slate-500">Tautan mungkin sudah kedaluwarsa atau dihapus.</p>
+        <a href="/" class="btn-primary mt-5">Buka editor</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const token = location.pathname.split("/").filter(Boolean).pop();
+      const show = (id) => document.getElementById(id).classList.remove("hidden");
+
+      fetch(`/api/share/${token}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found"))))
+        .then((meta) => {
+          document.getElementById("shareImage").src = meta.raw_url;
+          document.getElementById("shareDownload").href = meta.raw_url;
+          document.getElementById("shareMeta").textContent =
+            `${meta.name} · ${(meta.bytes / 1024).toFixed(1)} KB · ${meta.mime}`;
+          document.getElementById("shareExpiry").textContent = meta.expires_at
+            ? `Kedaluwarsa: ${new Date(meta.expires_at * 1000).toLocaleString("id-ID")}`
+            : "Tanpa kedaluwarsa";
+          document.getElementById("loading").classList.add("hidden");
+          show("content");
+        })
+        .catch(() => {
+          document.getElementById("loading").classList.add("hidden");
+          show("error");
+        });
+
+      document.getElementById("shareCopy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          document.getElementById("shareCopy").textContent = "✓ Tersalin";
+        } catch {
+          prompt("Salin tautan:", location.href);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rupaloka — Studio Rupa: Enhance, Edit & Generate Gambar</title>
+  <meta name="description" content="Rupaloka, studio rupa lokal: enhance 3x dengan AI, crop, watermark, hapus latar, batch, dan generate gambar dari model yang Anda latih sendiri." />
+  <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="apple-touch-icon" href="/static/icons/maskable.svg" />
+  <meta property="og:title" content="Rupaloka — Studio Rupa" />
+  <meta property="og:description" content="Enhance, edit, dan generate gambar sepenuhnya di server lokal Anda." />
+  <meta property="og:image" content="/static/logo.svg" />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    // Terapkan tema tersimpan sebelum render untuk mencegah kedipan.
+    (() => {
+      const saved = localStorage.getItem("rupaloka-theme") || "system";
+      const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.themeMode = saved;
+      document.documentElement.dataset.theme =
+        saved === "system" ? (prefersLight ? "light" : "dark") : saved;
+    })();
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.18),_transparent_55%)]">
+  <div class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-6 sm:px-6">
+    <!-- Header -->
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="/static/logo.svg" alt="Logo Rupaloka" class="h-11 w-11 rounded-xl shadow-lg shadow-indigo-500/20" width="44" height="44" />
+        <div>
+          <h1 class="text-lg font-bold tracking-tight sm:text-xl">
+            Rupa<span class="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">loka</span>
+          </h1>
+          <p class="text-xs text-slate-400">Studio rupa lokal — enhance, edit &amp; generate tanpa upload ke pihak ketiga</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Navigasi menu utama -->
+        <nav class="mr-1 flex items-center gap-1 rounded-xl bg-slate-900/70 p-1 ring-1 ring-inset ring-slate-800" aria-label="Menu utama">
+          <button class="nav-btn nav-active" data-menu="edit" title="Editor gambar">🎨 <span class="hidden sm:inline">Editor</span></button>
+          <button class="nav-btn" data-menu="generate" title="Generate gambar">✨ <span class="hidden sm:inline">Generate</span></button>
+        </nav>
+        <div id="status" class="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-400">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-amber-400" id="statusDot"></span>
+          <span id="statusText">Menghubungkan…</span>
+        </div>
+        <!-- Toggle tema: sistem / terang / gelap -->
+        <div id="themeToggle" class="relative" data-current="system">
+          <button id="btnTheme" class="btn-ghost !px-3" title="Mode tema (T)" aria-haspopup="menu" aria-expanded="false">
+            <span id="themeIcon">🖥️</span>
+          </button>
+          <div id="themeMenu" class="menu-pop hidden" role="menu" aria-label="Pilih mode tema">
+            <button class="theme-opt" data-theme-opt="system" role="menuitem">🖥️ <span>Sistem</span><span class="theme-check">✓</span></button>
+            <button class="theme-opt" data-theme-opt="light" role="menuitem">☀️ <span>Terang</span><span class="theme-check">✓</span></button>
+            <button class="theme-opt" data-theme-opt="dark" role="menuitem">🌙 <span>Gelap</span><span class="theme-check">✓</span></button>
+          </div>
+        </div>
+        <button id="btnHelp" class="btn-ghost !px-3" title="Pintasan keyboard (?)" aria-label="Bantuan">?</button>
+      </div>
+    </header>
+
+    <!-- ================= Halaman: Editor ================= -->
+    <main id="panel-edit" class="grid flex-1 gap-6 lg:grid-cols-[1fr_380px]">
+      <!-- ============ Kolom pratinjau ============ -->
+      <section class="card flex flex-col p-4 sm:p-5">
+        <!-- Thumbnail galeri (multi-file) -->
+        <div id="gallery" class="mb-3 hidden flex-wrap gap-2"></div>
+
+        <div id="dropzone" class="group relative grid min-h-[340px] flex-1 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/40 p-4 text-center transition hover:border-indigo-400/70 hover:bg-indigo-500/5">
+          <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+          <div id="dropPrompt" class="pointer-events-none">
+            <div class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-slate-800 text-2xl">⬆️</div>
+            <p class="text-sm font-semibold text-slate-200">Klik atau seret gambar ke sini</p>
+            <p class="mt-1 text-xs text-slate-500">PNG, JPG, WEBP — bisa banyak file sekaligus (maks 25 MB/file)</p>
+          </div>
+
+          <div id="previewWrap" class="hidden w-full">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="rounded-md bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-300">Asli</span>
+                <span id="origMeta" class="text-[11px] text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="newMeta" class="text-[11px] text-slate-500"></span>
+                <span class="rounded-md bg-indigo-500/15 px-2 py-1 text-[11px] font-medium text-indigo-300">Hasil</span>
+              </div>
+            </div>
+
+            <div id="viewTabs" class="mb-2 hidden items-center justify-center gap-1 rounded-lg bg-slate-950/60 p-1 text-[11px]">
+              <button class="tab tab-active !py-1" data-view="split">Geser (split)</button>
+              <button class="tab !py-1" data-view="side">Berdampingan</button>
+              <button class="tab !py-1" data-view="after">Hasil saja</button>
+            </div>
+
+            <div id="compare" class="relative mx-auto max-h-[58vh] overflow-hidden rounded-lg bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:20px_20px]">
+              <img id="imgBefore" alt="Gambar asli" class="mx-auto block h-auto max-h-[58vh] w-auto max-w-full select-none" draggable="false" />
+              <img id="imgAfter" alt="Gambar hasil" class="pointer-events-none absolute inset-0 mx-auto block h-full w-full select-none object-contain opacity-0" draggable="false" />
+              <div id="divider" class="pointer-events-none absolute inset-y-0 hidden w-0.5 bg-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.9)]" style="left:50%">
+                <span class="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-indigo-500 text-xs text-white">⇄</span>
+              </div>
+            </div>
+
+            <div id="sideView" class="hidden grid-cols-2 gap-2">
+              <div>
+                <p class="mb-1 text-[11px] text-slate-500">Asli</p>
+                <img id="sideBefore" alt="Asli" class="w-full rounded-lg" />
+              </div>
+              <div>
+                <p class="mb-1 text-[11px] text-slate-500">Hasil</p>
+                <img id="sideAfter" alt="Hasil" class="w-full rounded-lg" />
+              </div>
+            </div>
+
+            <div id="metricsBox" class="mt-2 hidden items-center justify-center gap-4 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-1.5 text-[11px] text-slate-400"></div>
+          </div>
+
+          <!-- Crop overlay (diposisikan tepat di atas gambar oleh JS) -->
+          <div id="cropLayer" class="absolute hidden">
+            <div class="absolute inset-0 bg-slate-950/60"></div>
+            <div id="cropBox" class="absolute cursor-move border-2 border-indigo-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]" style="left:10%;top:10%;width:60%;height:60%"></div>
+            <div class="absolute inset-x-0 bottom-2 flex justify-center gap-2">
+              <button id="cropApply" class="btn-primary !py-1.5 !text-xs">Terapkan Crop</button>
+              <button id="cropCancel" class="btn-ghost !py-1.5 !text-xs">Batal</button>
+            </div>
+          </div>
+
+          <div id="spinner" class="absolute inset-0 hidden place-items-center rounded-xl bg-slate-950/70 backdrop-blur-sm">
+            <div class="flex w-64 flex-col items-center gap-3">
+              <div class="h-10 w-10 animate-spin rounded-full border-2 border-slate-700 border-t-indigo-400"></div>
+              <p id="spinnerText" class="text-xs font-medium text-slate-300">Memproses…</p>
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div id="progressBar" class="h-full w-0 rounded-full bg-indigo-500 transition-all"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar aksi -->
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button id="btnUpscale" class="btn-primary" disabled>✨ Enhance 3× (AI)</button>
+          <button id="btnUndo" class="btn-ghost" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+          <button id="btnRedo" class="btn-ghost" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+          <button id="btnReset" class="btn-ghost" disabled>↺ Reset</button>
+          <button id="btnDownload" class="btn-ghost" disabled title="Unduh (Ctrl+S)">⬇ Unduh</button>
+          <button id="btnShare" class="btn-ghost" disabled title="Buat tautan berbagi">🔗 Bagikan</button>
+          <span id="toast" class="ml-auto hidden rounded-lg px-3 py-1.5 text-xs font-medium"></span>
+        </div>
+      </section>
+
+      <!-- ============ Panel kontrol ============ -->
+      <aside class="card flex flex-col p-4 sm:p-5">
+        <div role="tablist" class="mb-4 grid grid-cols-5 gap-1 rounded-xl bg-slate-950/60 p-1 text-xs">
+          <button class="tab tab-active" data-tab="enhance" role="tab">Enhance</button>
+          <button class="tab" data-tab="edit" role="tab">Edit</button>
+          <button class="tab" data-tab="crop" role="tab">Crop</button>
+          <button class="tab" data-tab="tools" role="tab">Alat</button>
+          <button class="tab" data-tab="batch" role="tab">Batch</button>
+        </div>
+
+        <div class="max-h-[62vh] space-y-4 overflow-y-auto pr-1">
+          <!-- Enhance -->
+          <div data-panel="enhance" class="space-y-3">
+            <p class="text-xs leading-relaxed text-slate-400">Naikkan kualitas gambar. Model Sub-Pixel CNN memperbesar 3× sekaligus mempertajam detail.</p>
+            <div>
+              <div class="label"><span>Kecerahan</span><span id="valBrightness" class="text-slate-300">1.00</span></div>
+              <input id="brightness" type="range" class="range" min="0.5" max="2" step="0.01" value="1" />
+            </div>
+            <div>
+              <div class="label"><span>Kontras</span><span id="valContrast" class="text-slate-300">1.00</span></div>
+              <input id="contrast" type="range" class="range" min="0.5" max="2" step="0.01" value="1" />
+            </div>
+            <div>
+              <div class="label"><span>Saturasi</span><span id="valSaturation" class="text-slate-300">1.00</span></div>
+              <input id="saturation" type="range" class="range" min="0" max="2" step="0.01" value="1" />
+            </div>
+            <div>
+              <div class="label"><span>Ketajaman</span><span id="valSharpness" class="text-slate-300">1.00</span></div>
+              <input id="sharpness" type="range" class="range" min="0.5" max="3" step="0.01" value="1" />
+            </div>
+            <div>
+              <div class="label"><span>White balance otomatis</span><span id="valWhiteBalance" class="text-slate-300">0.00</span></div>
+              <input id="whiteBalance" type="range" class="range" min="0" max="1" step="0.05" value="0" />
+            </div>
+            <div>
+              <div class="label"><span>Denoise</span><span id="valDenoise" class="text-slate-300">0.00</span></div>
+              <input id="denoise" type="range" class="range" min="0" max="3" step="0.1" value="0" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300">
+              <input id="autoLevels" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-slate-800 accent-indigo-500" /> Auto-levels
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-300">
+              <input id="sharpenAfter" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-slate-800 accent-indigo-500" /> Pertajam setelah upscale
+            </label>
+            <button id="btnEnhance" class="btn-primary w-full" disabled>Terapkan Enhance</button>
+          </div>
+
+          <!-- Edit -->
+          <div data-panel="edit" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button class="btn-ghost" data-op="grayscale" disabled>Abu-abu</button>
+              <button class="btn-ghost" data-op="flip" disabled>Mirror</button>
+              <button class="btn-ghost" data-op="rotate" disabled>Putar 90°</button>
+              <button class="btn-ghost" data-op="blur" disabled>Blur</button>
+              <button class="btn-ghost" data-op="sharpen" disabled>Pertajam</button>
+              <button class="btn-ghost" data-op="reset-op" disabled>Muat ulang</button>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+              <div class="label"><span>Putar bebas (°)</span><span id="valRotate" class="text-slate-300">0</span></div>
+              <input id="rotateValue" type="range" class="range" min="-180" max="180" step="1" value="0" />
+              <button class="btn-ghost mt-2 w-full" data-op="rotate_free" disabled>Terapkan Rotasi</button>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+              <div class="label"><span>Lebar (px)</span><span id="valWidth" class="text-slate-300">800</span></div>
+              <input id="width" type="range" class="range" min="50" max="2400" step="10" value="800" />
+              <button class="btn-ghost mt-2 w-full" data-op="resize" disabled>Ubah Ukuran</button>
+            </div>
+          </div>
+
+          <!-- Crop -->
+          <div data-panel="crop" class="hidden space-y-3">
+            <p class="text-xs leading-relaxed text-slate-400">Tarik kotak pada gambar untuk memilih area, lalu terapkan.</p>
+            <button id="btnCropStart" class="btn-primary w-full" disabled>Mulai Pilih Area</button>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-[11px] text-slate-400">
+              <p>Rasio cepat:</p>
+              <div class="mt-2 grid grid-cols-3 gap-1">
+                <button class="btn-ghost !py-1 !text-[11px]" data-ratio="1">1:1</button>
+                <button class="btn-ghost !py-1 !text-[11px]" data-ratio="1.7778">16:9</button>
+                <button class="btn-ghost !py-1 !text-[11px]" data-ratio="0.75">3:4</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alat: watermark, hapus latar, format -->
+          <div data-panel="tools" class="hidden space-y-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Watermark teks</p>
+              <input id="wmText" type="text" placeholder="© Nama Anda" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="wmPosition" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-100">
+                  <option value="bottom-right">Kanan bawah</option>
+                  <option value="bottom-left">Kiri bawah</option>
+                  <option value="top-right">Kanan atas</option>
+                  <option value="top-left">Kiri atas</option>
+                  <option value="center">Tengah</option>
+                </select>
+                <button id="btnWatermark" class="btn-ghost !text-xs" disabled>Terapkan</button>
+              </div>
+              <div>
+                <div class="label"><span>Opasitas</span><span id="valWmOpacity" class="text-slate-300">0.60</span></div>
+                <input id="wmOpacity" type="range" class="range" min="0.1" max="1" step="0.05" value="0.6" />
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Hapus latar belakang (AI)</p>
+              <p id="bgNote" class="text-[11px] text-slate-500">Model U²-Net kecil.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="bgMode" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-100">
+                  <option value="transparent">Transparan</option>
+                  <option value="white">Latar putih</option>
+                  <option value="black">Latar hitam</option>
+                  <option value="green">Latar hijau</option>
+                </select>
+                <button id="btnBgRemove" class="btn-ghost !text-xs" disabled>Hapus Latar</button>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Format keluaran</p>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="format" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-100">
+                  <option value="PNG">PNG</option>
+                  <option value="JPEG">JPEG</option>
+                  <option value="WEBP">WEBP</option>
+                </select>
+                <button id="btnConvert" class="btn-ghost !text-xs" disabled>Konversi &amp; Unduh</button>
+              </div>
+              <div>
+                <div class="label"><span>Kualitas</span><span id="valQuality" class="text-slate-300">90</span></div>
+                <input id="quality" type="range" class="range" min="10" max="100" step="1" value="90" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Batch -->
+          <div data-panel="batch" class="hidden space-y-3">
+            <p class="text-xs leading-relaxed text-slate-400">Pilih beberapa gambar (tombol unggah di kiri), lalu proses sekaligus dan unduh sebagai ZIP.</p>
+            <label class="label" for="batchOp">Operasi batch</label>
+            <select id="batchOp" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-slate-100">
+              <option value="upscale">Enhance 3× (AI)</option>
+              <option value="enhance">Enhance dasar</option>
+              <option value="grayscale">Abu-abu</option>
+              <option value="remove-background">Hapus latar</option>
+            </select>
+            <p id="batchCount" class="text-[11px] text-slate-500">0 gambar terpilih.</p>
+            <button id="btnBatch" class="btn-primary w-full" disabled>Proses Batch → ZIP</button>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+              <p class="text-[11px] text-slate-400">Progres</p>
+              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div id="batchBar" class="h-full w-0 rounded-full bg-indigo-500 transition-all"></div>
+              </div>
+              <p id="batchMsg" class="mt-2 text-[11px] text-slate-500">Belum ada pekerjaan.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+              <p class="text-xs font-semibold text-slate-200">Preset pipeline</p>
+              <div class="flex gap-2">
+                <input id="presetName" type="text" placeholder="Nama preset" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100" />
+                <button id="btnSavePreset" class="btn-ghost !text-xs">Simpan</button>
+              </div>
+              <ul id="presetList" class="space-y-1 text-[11px] text-slate-400"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-500">
+          <p>Model: Sub-Pixel CNN (super-resolution-10) 3× · U²-Net (hapus latar)</p>
+          <p id="statLine">Semua proses berjalan di server lokal Anda.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ================= Halaman: Generate ================= -->
+    <main id="panel-generate" class="hidden flex-1 grid gap-6 lg:grid-cols-[1fr_380px]">
+      <!-- Kolom hasil generasi -->
+      <section class="card flex flex-col p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Generate gambar</h2>
+            <p class="text-[11px] text-slate-400">Model dilatih dari contoh gambar yang Anda unggah, lalu membangkitkan gambar baru.</p>
+          </div>
+          <span id="genModelBadge" class="rounded-full border border-slate-700 bg-slate-900/70 px-3 py-1 text-[11px] text-slate-400">Belum ada model terpilih</span>
+        </div>
+
+        <div class="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/40 p-4">
+          <div id="genEmpty" class="py-14 text-center">
+            <div class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-slate-800 text-2xl">✨</div>
+            <p class="text-sm font-semibold text-slate-200">Belum ada gambar</p>
+            <p class="mt-1 text-xs text-slate-500">Unggah contoh gambar, latih model, lalu tekan Generate.</p>
+          </div>
+          <div id="genPreviewWrap" class="hidden w-full">
+            <div class="relative mx-auto overflow-hidden rounded-lg bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:20px_20px]">
+              <img id="genImage" alt="Hasil generasi" class="mx-auto block max-h-[56vh] w-auto max-w-full" />
+            </div>
+            <p id="genMeta" class="mt-2 text-center text-[11px] text-slate-500"></p>
+          </div>
+          <div id="genSpinner" class="absolute inset-0 hidden place-items-center rounded-xl bg-slate-950/70 backdrop-blur-sm">
+            <div class="flex flex-col items-center gap-3">
+              <div class="h-10 w-10 animate-spin rounded-full border-2 border-slate-700 border-t-indigo-400"></div>
+              <p id="genSpinnerText" class="text-xs font-medium text-slate-300">Memproses…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button id="genBtnRun" class="btn-primary" disabled>✨ Generate</button>
+          <button id="genBtnBatch" class="btn-ghost" disabled>🗂 Generate 4×</button>
+          <button id="genBtnDownload" class="btn-ghost" disabled>⬇ Unduh</button>
+          <button id="genBtnUseInEditor" class="btn-ghost" disabled>🎨 Buka di Editor</button>
+          <span id="genToast" class="ml-auto hidden rounded-lg px-3 py-1.5 text-xs font-medium"></span>
+        </div>
+      </section>
+
+      <!-- Panel kontrol generasi -->
+      <aside class="card flex flex-col p-4 sm:p-5">
+        <div class="max-h-[64vh] space-y-4 overflow-y-auto pr-1">
+          <!-- Pelatihan -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+            <p class="text-xs font-semibold text-slate-200">1. Latih dari contoh</p>
+            <p class="text-[11px] leading-relaxed text-slate-500">
+              Unggah beberapa gambar bergaya serupa (5–20 contoh memberi hasil terbaik).
+              Model belajar palet warna, tata letak, dan teksturnya.
+            </p>
+            <input id="trainName" type="text" placeholder="Nama model" value="Model saya"
+                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="label"><span>Jumlah warna</span><span id="valColors" class="text-slate-300">16</span></div>
+                <input id="trainColors" type="range" class="range" min="4" max="64" step="2" value="16" />
+              </div>
+              <div>
+                <div class="label"><span>Ukuran sel</span><span id="valCell" class="text-slate-300">16</span></div>
+                <input id="trainCell" type="range" class="range" min="8" max="64" step="4" value="16" />
+              </div>
+            </div>
+            <input id="trainFiles" type="file" accept="image/*" multiple class="hidden" />
+            <div class="flex flex-wrap gap-2">
+              <button id="trainPickBtn" class="btn-ghost flex-1 !text-xs">📁 Pilih contoh</button>
+              <button id="trainRunBtn" class="btn-primary flex-1 !text-xs" disabled>🎓 Latih model</button>
+            </div>
+            <p id="trainStatus" class="text-[11px] text-slate-500">Belum ada contoh dipilih.</p>
+            <div id="trainThumbs" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- Model tersimpan -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-200">2. Model tersimpan</p>
+              <input id="modelSearch" type="search" placeholder="Cari…" class="w-24 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200" />
+            </div>
+            <div id="modelList" data-selected="none" class="max-h-48 space-y-1 overflow-y-auto text-[11px]"></div>
+            <button id="modelDeleteBtn" class="btn-ghost w-full !py-1.5 !text-[11px]" disabled>🗑 Hapus model terpilih</button>
+          </div>
+
+          <!-- Pengaturan generasi -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3 space-y-2">
+            <p class="text-xs font-semibold text-slate-200">3. Pengaturan generasi</p>
+            <input id="genPrompt" type="text" placeholder="Prompt warna, mis. #87ceeb #2e8b57"
+                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none" />
+            <div class="label"><span>Kreativitas</span><span id="valCreativity" class="text-slate-300">0.35</span></div>
+            <input id="genCreativity" type="range" class="range" min="0" max="1" step="0.05" value="0.35" />
+            <div class="label"><span>Tekstur</span><span id="valTexture" class="text-slate-300">1.00</span></div>
+            <input id="genTexture" type="range" class="range" min="0" max="2" step="0.1" value="1" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="label"><span>Lebar</span><span id="valGenW" class="text-slate-300">0</span></div>
+                <input id="genWidth" type="range" class="range" min="0" max="1024" step="64" value="0" />
+              </div>
+              <div>
+                <div class="label"><span>Tinggi</span><span id="valGenH" class="text-slate-300">0</span></div>
+                <input id="genHeight" type="range" class="range" min="0" max="1024" step="64" value="0" />
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-500">Lebar/tinggi 0 = mengikuti ukuran latih.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 text-[11px] text-slate-300">
+                <input id="genSmooth" type="checkbox" checked class="h-3.5 w-3.5 accent-indigo-500" /> Haluskan
+              </label>
+              <input id="genSeed" type="number" placeholder="Seed (acak)"
+                     class="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200" />
+            </div>
+            <div id="palettePreview" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-500">
+          <p>Model generatif ringan (patch codebook + prior tata letak), dilatih lokal di CPU.</p>
+          <p id="genStat">Semua data contoh disimpan di server lokal Anda.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Modal bantuan -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden place-items-center bg-slate-950/80 p-4 backdrop-blur">
+      <div class="card max-w-md p-5">
+        <h2 class="mb-3 text-sm font-bold">Pintasan keyboard</h2>
+        <ul class="space-y-1.5 text-xs text-slate-300">
+          <li><kbd class="kbd">U</kbd> Enhance 3× (AI)</li>
+          <li><kbd class="kbd">E</kbd> Terapkan enhance dasar</li>
+          <li><kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Z</kbd> Undo · <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Y</kbd> Redo</li>
+          <li><kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">S</kbd> Unduh hasil</li>
+          <li><kbd class="kbd">T</kbd> Ganti tema · <kbd class="kbd">?</kbd> Bantuan</li>
+          <li><kbd class="kbd">Esc</kbd> Tutup dialog / batal crop</li>
+        </ul>
+        <button id="helpClose" class="btn-primary mt-4 w-full">Tutup</button>
+      </div>
+    </div>
+  </div>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

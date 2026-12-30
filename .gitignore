@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Alat & cache
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Tailwind
+node_modules/
+
+# Model & data runtime (diunduh lokal, tidak untuk di-commit)
+models/*.onnx
+models/*.tar.gz
+data/
+uploads/
+
+# Log & OS
+*.log
+.DS_Store
